@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="WeatherSphere - Professional real-time weather forecasts with hourly and daily predictions">
+    <meta name="theme-color" content="#4361ee">
+    <title>WeatherSphere | Professional Weather Forecasts</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="icon" href="favicon.ico" type="image/x-icon">
+    <!-- Open Graph Meta Tags for social sharing -->
+    <meta property="og:title" content="WeatherSphere | Professional Weather Forecasts">
+    <meta property="og:description" content="Get accurate, real-time weather forecasts for any location worldwide with beautiful visualizations.">
+    <meta property="og:type" content="website">
+    <meta property="og:image" content="og-image.jpg">
+</head>
+<body>
+    <div class="app-container">
+        <header class="app-header">
+            <div class="header-content">
+                <h1 class="app-title">
+                    <i class="fas fa-cloud-sun"></i> WeatherSphere
+                </h1>
+                <div class="search-container">
+                    <form id="weather-form" class="weather-form" novalidate>
+                        <div class="input-group">
+                            <input type="text" 
+                                   id="search-input"
+                                   class="search-input" 
+                                   placeholder="Search for a city..." 
+                                   autocomplete="off"
+                                   aria-label="City search"
+                                   required>
+                            <button type="submit" class="search-btn" aria-label="Search">
+                                <i class="fas fa-search"></i>
+                            </button>
+                            <button type="button" id="location-button" class="location-btn" aria-label="Use current location">
+                                <i class="fas fa-location-crosshairs"></i>
+                            </button>
+                        </div>
+                        <ul id="search-suggestions" class="search-suggestions"></ul>
+                    </form>
+                </div>
+                <div class="app-controls">
+                    <div class="control-item">
+                        <label class="switch" for="unit-toggle">
+                            <input type="checkbox" id="unit-toggle">
+                            <span class="slider round"></span>
+                            <span class="toggle-label">°C / °F</span>
+                        </label>
+                    </div>
+                    <div class="control-item">
+                        <label class="switch" for="dark-mode-toggle">
+                            <input type="checkbox" id="dark-mode-toggle">
+                            <span class="slider round"></span>
+                            <span class="toggle-label">
+                                <i class="fas fa-moon"></i>
+                            </span>
+                        </label>
+                    </div>
+                    <button id="refresh-button" class="refresh-btn" aria-label="Refresh weather data">
+                        <i class="fas fa-sync-alt"></i>
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <main class="app-main">
+            <div class="loading-container" id="loading-spinner">
+                <div class="spinner"></div>
+                <p>Fetching weather data...</p>
+            </div>
+
+            <div class="error-container" id="error-message" role="alert"></div>
+
+            <section class="weather-display" id="weather-display">
+                <div class="current-weather">
+                    <div class="location-info">
+                        <h2 id="city-name" class="city-name">--</h2>
+                        <div id="current-date" class="current-date">--</div>
+                    </div>
+
+                    <div class="weather-primary">
+                        <div class="temperature-container">
+                            <div id="current-temp" class="current-temp">--</div>
+                            <div class="weather-icon">
+                                <img id="weather-icon" src="" alt="Current weather icon">
+                            </div>
+                        </div>
+                        <div id="weather-condition" class="weather-condition">--</div>
+                        <div id="condition-description" class="condition-description">--</div>
+                        <div id="feels-like" class="feels-like">--</div>
+                    </div>
+                </div>
+
+                <div class="forecast-section">
+                    <h3 class="section-title">5-Day Forecast</h3>
+                    <div id="forecast-container" class="forecast-container"></div>
+                </div>
+
+                <div class="weather-details">
+                    <h3 class="section-title">Current Conditions</h3>
+                    <div class="detail-grid">
+                        <div class="detail-card">
+                            <div class="detail-icon">
+                                <i class="fas fa-temperature-low"></i>
+                            </div>
+                            <div class="detail-content">
+                                <span class="detail-label">Min Temp</span>
+                                <span id="min-temp" class="detail-value">--°C</span>
+                            </div>
+                        </div>
+                        <div class="detail-card">
+                            <div class="detail-icon">
+                                <i class="fas fa-temperature-high"></i>
+                            </div>
+                            <div class="detail-content">
+                                <span class="detail-label">Max Temp</span>
+                                <span id="max-temp" class="detail-value">--°C</span>
+                            </div>
+                        </div>
+                        <div class="detail-card">
+                            <div class="detail-icon">
+                                <i class="fas fa-tint"></i>
+                            </div>
+                            <div class="detail-content">
+                                <span class="detail-label">Humidity</span>
+                                <span id="humidity" class="detail-value">--%</span>
+                            </div>
+                        </div>
+                        <div class="detail-card">
+                            <div class="detail-icon">
+                                <i class="fas fa-tachometer-alt"></i>
+                            </div>
+                            <div class="detail-content">
+                                <span class="detail-label">Pressure</span>
+                                <span id="pressure" class="detail-value">-- hPa</span>
+                            </div>
+                        </div>
+                        <div class="detail-card">
+                            <div class="detail-icon">
+                                <i class="fas fa-wind"></i>
+                            </div>
+                            <div class="detail-content">
+                                <span class="detail-label">Wind Speed</span>
+                                <span id="wind-speed" class="detail-value">-- km/h</span>
+                            </div>
+                        </div>
+                        <div class="detail-card">
+                            <div class="detail-icon">
+                                <i class="fas fa-compass"></i>
+                            </div>
+                            <div class="detail-content">
+                                <span class="detail-label">Wind Direction</span>
+                                <div class="wind-direction-display">
+                                    <span id="wind-direction" class="detail-value">--</span>
+                                    <i class="fas fa-arrow-up direction-arrow"></i>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="detail-card">
+                            <div class="detail-icon">
+                                <i class="fas fa-eye"></i>
+                            </div>
+                            <div class="detail-content">
+                                <span class="detail-label">Visibility</span>
+                                <span id="visibility" class="detail-value">-- km</span>
+                            </div>
+                        </div>
+                        <div class="detail-card">
+                            <div class="detail-icon">
+                                <i class="fas fa-sun"></i>
+                            </div>
+                            <div class="detail-content">
+                                <span class="detail-label">Sunrise</span>
+                                <span id="sunrise" class="detail-value">--</span>
+                            </div>
+                        </div>
+                        <div class="detail-card">
+                            <div class="detail-icon">
+                                <i class="fas fa-moon"></i>
+                            </div>
+                            <div class="detail-content">
+                                <span class="detail-label">Sunset</span>
+                                <span id="sunset" class="detail-value">--</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="search-history-section">
+                    <h3 class="section-title">Recent Searches</h3>
+                    <ul id="search-history-list" class="search-history-list"></ul>
+                </div>
+
+                <div class="last-updated">
+                    <i class="fas fa-clock"></i> Last updated: <span id="last-updated-time">--</span>
+                </div>
+            </section>
+        </main>
+
+        <footer class="app-footer">
+            <div class="footer-content">
+                <div class="footer-brand">
+                    <span class="footer-logo">
+                        <i class="fas fa-cloud-sun"></i> WeatherSphere
+                    </span>
+                    <p class="footer-tagline">Accurate weather forecasts at your fingertips</p>
+                </div>
+                <div class="footer-links">
+                    <a href="#" class="footer-link">About</a>
+                    <a href="#" class="footer-link">Privacy Policy</a>
+                    <a href="#" class="footer-link">Terms of Service</a>
+                    <a href="#" class="footer-link">Contact</a>
+                </div>
+                <div class="footer-attribution">
+                    <p>Weather data provided by <a href="https://openweathermap.org" target="_blank" rel="noopener noreferrer">OpenWeatherMap</a></p>
+                    <p>&copy; <span id="current-year"></span> WeatherSphere. All rights reserved.</p>
+                </div>
+            </div>
+        </footer>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
